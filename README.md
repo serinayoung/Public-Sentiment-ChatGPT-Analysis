@@ -5,16 +5,18 @@ ASSIGNMENT TITLE: COMPARATIVE SENTIMENT ANALYSIS OF CHATGPT DISCUSSIONS ON TWITT
 
 
 [ABOUT]
+
 When ChatGPT took off in early 2023, Twitter filled up with reactions from the general public, while Hacker News gave us a more technical crowd. This project asks whether the two communities feel differently about ChatGPT and by how much.
 We built an end-to-end big data pipeline which is to load three datasets into SQL, clean them, analyze them in R and Apache Spark, classify each text as positive, neutral or negative and compare the two platforms. A hand-labelled gold set is the answer key for evaluating the models.
 All three data types are covered and Tweet metadata is structured. The Hacker News comments and the bdstar labels come as JSON. Therefore, they are semi-structured. The tweet and comment text is unstructured.
 
 
 [TEAM MEMBERS]
-M1  Esther Christine Jude Valentine: SQL database, data cleaning, repository and README
-M2  Nurshurayani binti Samsudin: R analysis, EDA and lexicon sentiment
-M3  Nurnisriza binti De Afendi: Spark pipeline, TF-IDF and Logistic Regression
-M4  Yusrina binti Mohammad Yuseri: gold set, evaluation and report
+
+1.  Esther Christine Jude Valentine: SQL database, data cleaning, repository and README
+2.  Nurshurayani binti Samsudin: R analysis, EDA and lexicon sentiment
+3.  Nurnisriza binti De Afendi: Spark pipeline, TF-IDF and Logistic Regression
+4.  Yusrina binti Mohammad Yuseri: gold set, evaluation and report
 
 
 [DATA]
@@ -33,12 +35,14 @@ About bdstar, it has no train split, so we train on its test file, which is the 
 
 
 [PIPELINE]
+
 - loader.py copies the raw sources and the gold set into a SQLite database. clean_data.py turns that into a second, cleaned database, which is frozen once shared. R and Spark both read from the cleaned database. Their predictions are scored against the gold set and the final step compares Twitter with Hacker News.
 - Stack: Python 3.13 (pandas, sqlite3), SQLite, R 4.6.1 with RStudio, Apache Spark 3.5.9 on Java 17, and Google Sheets for labelling.
 - Repository layout: everything is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts alongside them. The databases and raw data are not in the repo.
 
 
 [HOW TO RUN]
+
 Run the parts in this order, since each one uses the previous output.
 
 PART 1: INGESTION AND CLEANING (PYTHON)
