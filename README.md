@@ -69,6 +69,7 @@ YUSRINA: add the evaluation script, how to run it and where the final plots are 
 
 
 [CLEANING]
+
 Cleaning is done in clean_data.py. The raw tables are never edited, and each step is logged so the report numbers can be traced.
 
 Tweets: 34 malformed rows removed (multi-line tweets that broke the CSV), then 6,270 duplicate texts.
