@@ -86,5 +86,6 @@ The gold-set step prevents data leakage. bdstar trains the model and the gold se
 
 
 [GOLD SET]
+
 We labelled 1,000 tweets (plus 50 spares for skipped rows). Of these, 200 were labelled independently by all four of us to calculate Fleiss' Kappa, which shows how well we agree. The other 800 are 200 per person.
 Each tweet is positive, negative, neutral or skip (non-English, spam, or unrelated to ChatGPT or AI). We label the attitude towards ChatGPT and AI, not the author's mood, using a short guideline for sarcasm, mixed feelings, headlines, jokes and emojis.
