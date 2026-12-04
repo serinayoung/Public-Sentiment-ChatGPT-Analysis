@@ -1,5 +1,5 @@
 # ============================================================
-# 03_benchmark_only.R  -  Benchmark R (lexicon) sahaja, untuk RQ3
+# 03_benchmark_only.R  -  Benchmark R (lexicon) - RQ3
 # Output: output/benchmark_R.csv, output/benchmark_R_all_runs.csv,
 #         output/bench_ids_*.csv, output/machine_info.txt
 # ============================================================
@@ -11,7 +11,7 @@ bd <- dbGetQuery(con, "SELECT ID, text_clean AS text FROM cleaned_bdstar") %>%
   filter(!is.na(text))
 dbDisconnect(con)
 
-set.seed(42)          # seed sama -> sampel sama dengan run sebelum ni
+set.seed(42)          
 sizes <- c(10000, 100000, 500000)
 reps  <- 3
 results <- list()
@@ -21,13 +21,14 @@ for (s in sizes) {
   ids <- sample(bd$ID, s)
   write_csv(tibble(ID = ids), paste0("output/bench_ids_", s_txt, ".csv"))
   sub <- bd %>% filter(ID %in% ids) %>% rename(id = ID)
+  cat("Sampel", s_txt, "ID ->", nrow(sub), "row sebenar (ID bdstar berulang antara split)\n")
 
   for (r in 1:reps) {
     invisible(gc(reset = TRUE))
     t <- system.time({ res <- score_posts(sub) })
     mem <- gc()
     results[[length(results) + 1]] <- tibble(
-      tool = "R (tidytext)", n_rows = s, run = r,
+      tool = "R (tidytext)", n_rows = nrow(sub), run = r,
       seconds = round(t[["elapsed"]], 2),
       peak_mem_mb = round(sum(mem[, ncol(mem)]), 1)
     )
@@ -47,11 +48,10 @@ bench <- bench_runs %>%
 print(bench)
 write_csv(bench, "output/benchmark_R.csv")
 
-# Simpan maklumat mesin untuk laporan
 writeLines(c(paste("R version:", R.version.string),
              paste("OS:", Sys.info()[["sysname"]], Sys.info()[["release"]]),
              paste("Machine:", Sys.info()[["nodename"]]),
              paste("Date:", format(Sys.time()))),
            "output/machine_info.txt")
 
-cat("\nDONE.\n")
+cat("\nDONE\n")
