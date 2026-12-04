@@ -1,0 +1,2 @@
+set,accuracy,macro_f1
+bdstar test (20%),0.6812,0.6706

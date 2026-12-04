@@ -1,0 +1,10 @@
+tool,n_rows,run,seconds,peak_mem_mb
+Spark MLlib,10676,1,13.57,1764.7
+Spark MLlib,10676,2,14.44,2000.0
+Spark MLlib,10676,3,8.41,1395.7
+Spark MLlib,105959,1,12.16,2436.9
+Spark MLlib,105959,2,25.98,2612.2
+Spark MLlib,105959,3,10.48,2522.0
+Spark MLlib,514583,1,17.74,3106.4
+Spark MLlib,514583,2,18.14,2842.8
+Spark MLlib,514583,3,16.08,2396.4
