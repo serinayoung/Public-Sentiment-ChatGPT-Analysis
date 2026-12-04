@@ -4,6 +4,8 @@
 #   - Accuracy, per-class precision / recall / F1, macro-F1
 #   - Confusion matrix for each model
 #   - Comparison plots (R lexicon vs Spark MLlib)
+# Author: Yusrina binti Mohammad Yuseri (Member 4)
+# AI-assisted (Claude), 2026-11-25; updated 2026-12-04
 # =============================================================
 
 library(dplyr)
@@ -13,8 +15,8 @@ library(ggplot2)
 
 # ---- 1. Settings ----------------------------------------------------
 GOLD_FILE <- "gold_set_final.csv"           # columns: gold_id, text, label
-PRED_FILES <- c(                            # columns: gold_id, pred
-  "R lexicon (tidytext)"         = "pred_r_lexicon.csv",
+PRED_FILES <- c(                            # columns: gold_id, pred (or predicted_label)
+  "R lexicon (tidytext)"         = "gold_predictions_lexicon_R.csv",
   "Spark MLlib (TF-IDF + LogReg)" = "pred_spark.csv"
 )
 OUT_DIR <- "evaluation_output"
@@ -58,7 +60,11 @@ for (model in names(PRED_FILES)) {
   f <- PRED_FILES[[model]]
   if (!file.exists(f)) { cat("\n[SKIP] File not found for", model, ":", f, "\n"); next }
 
-  pred <- read_csv(f, show_col_types = FALSE) %>%
+  pred <- read_csv(f, show_col_types = FALSE)
+  if (!"pred" %in% names(pred) && "predicted_label" %in% names(pred))
+    pred <- rename(pred, pred = predicted_label)       # accept either column name
+  if (!"pred" %in% names(pred)) stop(f, " needs a column named 'pred' or 'predicted_label'")
+  pred <- pred %>%
     mutate(pred = clean_label(pred)) %>%
     select(gold_id, pred)
 
@@ -112,7 +118,7 @@ p1 <- summary_tbl %>%
        x = NULL, y = "Score", fill = NULL) +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.major.x = element_blank())
-ggsave(file.path(OUT_DIR, "plot_model_comparison.png"), p1, width = 7, height = 5, dpi = 300)
+ggsave(file.path(OUT_DIR, "plot_model_comparison.png"), p1, width = 7, height = 5, dpi = 300, bg = "white")
 
 # (b) Per-class F1 per model
 p2 <- per_class_tbl %>%
@@ -125,7 +131,7 @@ p2 <- per_class_tbl %>%
   labs(title = "F1-score by sentiment class", x = NULL, y = "F1-score", fill = NULL) +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.major.x = element_blank())
-ggsave(file.path(OUT_DIR, "plot_f1_by_class.png"), p2, width = 7, height = 5, dpi = 300)
+ggsave(file.path(OUT_DIR, "plot_f1_by_class.png"), p2, width = 7, height = 5, dpi = 300, bg = "white")
 
 # (c) Confusion matrix heatmaps (row-normalised = recall per class)
 p3 <- cm_tbl %>%
@@ -142,7 +148,7 @@ p3 <- cm_tbl %>%
   labs(title = "Confusion matrices (row % = share of each true class)",
        x = "Predicted label", y = "True label (gold set)", fill = "Row %") +
   theme_minimal(base_size = 12)
-ggsave(file.path(OUT_DIR, "plot_confusion_matrices.png"), p3, width = 10, height = 4.8, dpi = 300)
+ggsave(file.path(OUT_DIR, "plot_confusion_matrices.png"), p3, width = 10, height = 4.8, dpi = 300, bg = "white")
 
 cat("\nDone. Results and plots saved in:", normalizePath(OUT_DIR), "\n")
 print(summary_tbl %>% mutate(across(c(accuracy, macro_f1), ~ round(.x, 4))))
