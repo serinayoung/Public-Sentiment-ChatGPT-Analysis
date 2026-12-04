@@ -1,0 +1,4 @@
+tool,n_rows,median_seconds,median_peak_mem_mb
+R (tidytext),10676,0.22,425.4
+R (tidytext),105959,2.47,700.3
+R (tidytext),514584,12.85,1350

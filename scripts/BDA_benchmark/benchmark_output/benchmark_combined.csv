@@ -1,0 +1,4 @@
+size,rows_R,rows_Spark,time_R_s,time_Spark_s,time_ratio_Spark_over_R,mem_R_mb,mem_Spark_mb,mem_ratio_Spark_over_R
+~10.7K,10676,10676,0.22,10.5,47.7,425.4,2028.1,4.8
+~106K,105959,105959,2.47,14.87,6,700.3,2524.9,3.6
+~515K,514584,514583,12.85,32.18,2.5,1350,2405.8,1.8
