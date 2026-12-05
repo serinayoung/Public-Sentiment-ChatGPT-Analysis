@@ -1,4 +1,4 @@
 tool,n_rows,median_seconds,median_peak_mem_mb
-Spark MLlib,10676,10.5,2028.1
-Spark MLlib,105959,14.87,2524.9
-Spark MLlib,514583,32.18,2405.8
+Spark MLlib,10676,10.39,1804.1
+Spark MLlib,105959,15.26,2366.7
+Spark MLlib,514583,30.6,3064.4
