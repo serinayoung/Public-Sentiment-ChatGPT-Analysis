@@ -1,0 +1,10 @@
+tool,n_rows,run,seconds,peak_mem_mb
+R (tidytext),10676,1,0.3,434.1
+R (tidytext),10676,2,0.22,425.4
+R (tidytext),10676,3,0.22,425.4
+R (tidytext),105959,1,2.84,700.4
+R (tidytext),105959,2,2.47,700.3
+R (tidytext),105959,3,2.44,700.3
+R (tidytext),514584,1,16.41,1391.2
+R (tidytext),514584,2,12.69,1350
+R (tidytext),514584,3,12.85,1304.2
