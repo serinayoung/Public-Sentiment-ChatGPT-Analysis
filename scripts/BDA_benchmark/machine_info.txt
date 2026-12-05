@@ -1,0 +1,4 @@
+R version: R version 4.6.1 (2026-06-24 ucrt)
+OS: Windows 10 x64
+Machine: LAPTOP-K6ASIOQ2
+Date: 2026-12-04 17:52:57
