@@ -68,7 +68,6 @@ PART 2: R ANALYSIS
 
 PART 3: SPARK ANALYSIS
 - Requirements: Python 3.13 or later, Java 17 or later, and the packages pyspark, pandas, psutil and pyarrow (pip install pyspark pandas psutil pyarrow). Put the three scripts, spark_common.py, bda_group_assignment_cleaned.db, gold_set_master.csv and the bench_ids files together in scripts/bda_spark/. The bench_ids files are made by the R scripts, so copy them over from BDA_R_analysis/output/ first.
-- The Spark benchmark reported in Table 5.4 of the report is in scripts/BDA_benchmark/ (laptop K6ASIOQ2, the same laptop as the R benchmark). The folder scripts/bda_spark/spark output/ holds an earlier run on a second laptop, which showed the same pattern.
   
 - Run in this order, from a Command Prompt opened in scripts/bda_spark/:
 1) 01_check_setup.py to check the setup (it should end with Pipeline OK)
@@ -76,6 +75,7 @@ PART 3: SPARK ANALYSIS
 3) 03_spark_train_eval.py to train and evaluate the model
    
 - spark_common.py is a helper used by the other scripts, so don't run it directly. Results go to output/: the benchmark files, spark_eval.csv (accuracy and macro-F1), machine_info_spark.txt, and pred_spark.csv (gold-set predictions, used in Part 4).
+- The Spark benchmark reported in Table 5.4 of the report is in scripts/BDA_benchmark/ (laptop K6ASIOQ2, the same laptop as the R benchmark). The folder scripts/bda_spark/spark output/ holds an earlier run on a second laptop, which showed the same pattern.
 
 PART 4: EVALUATION AND FINAL RESULTS
 - Requirements: R 4.6.1, RStudio, and the packages dplyr, readr, tidyr, stringr, lubridate, ggplot2 and scales. For each script, set the working directory to the source file location in RStudio, then click Source.
