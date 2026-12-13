@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), November-December 2026. Reviewed, run and checked by Nurshurayani binti Samsudin.
 # ============================================================
 # 01_eda.R  -  3 plot EDA (Twitter vs Hacker News)
 # Guna data cleaned (cleaned_tweets, cleaned_hn, column text_clean)
