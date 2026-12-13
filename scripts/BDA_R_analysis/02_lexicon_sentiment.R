@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), November-December 2026. Reviewed, run and checked by Nurshurayani binti Samsudin.
 # ============================================================
 # 02_lexicon_sentiment.R  -  Lexicon sentiment (tidytext, Bing)
 #   A. Sentimen semua post (Twitter vs HN, ikut minggu)
