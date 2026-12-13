@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), November-December 2026. Reviewed, run and checked by Nurshurayani binti Samsudin.
 # ============================================================
 # 03_benchmark_only.R  -  Benchmark R (lexicon) - RQ3
 # Output: output/benchmark_R.csv, output/benchmark_R_all_runs.csv,
