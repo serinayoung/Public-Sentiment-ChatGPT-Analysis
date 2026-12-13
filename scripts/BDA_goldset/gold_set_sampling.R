@@ -1,6 +1,7 @@
 # =============================================================
 # KD44103 Big Data Analytics
 # Gold set sampling: pick 1,000 (+50 spare) ChatGPT tweets for manual labelling
+# AI-assisted (Claude), 2026-11-24
 # =============================================================
 
 library(dplyr)
