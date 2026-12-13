@@ -39,12 +39,11 @@ About bdstar, it has train, validation and test splits. We used the ChatGPT-rela
 
 - loader.py copies the raw sources and the gold set into a SQLite database. clean_data.py turns that into a second, cleaned database, which is frozen once shared. R and Spark both read from the cleaned database. Their predictions are scored against the gold set and the final step compares Twitter with Hacker News.
 - Stack: Python 3.13 (pandas, sqlite3), SQLite, R 4.6.1 with RStudio, Apache Spark (PySpark 4.3.0) on Java 17, and Google Sheets for labelling.
-- Repository layout: all code is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts in bda_spark/. The visualisation dashboard is in dashboard/, next to scripts/. The databases and raw data are not in the repo.
+- Repository layout: all code is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts in bda_spark/. The visualisation dashboard (Group_13_Dashboard.html) is in the main folder, next to README.md. The databases and raw data are not in the repo.
 
 ```
 README.md
-dashboard/
-    Group_13_Dashboard.html       visualisation dashboard (open in a browser)
+Group_13_Dashboard.html           visualisation dashboard (open in a browser)
 scripts/
     loader.py, clean_data.py      Part 1: ingestion and cleaning (Python)
     BDA_R_analysis/               Part 2: R analysis, EDA and lexicon sentiment
@@ -105,15 +104,17 @@ Label your own file in Google Sheets, then save it as CSV in BDA_goldset/labelle
 
 [VISUALISATION DASHBOARD]
 
-The dashboard is dashboard/Group_13_Dashboard.html. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
-- To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
-- To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF. All four tabs are printed.
+The dashboard is Group_13_Dashboard.html in the main folder. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
 
-It has four tabs, and each chart shows exact values on hover and has a Show table option:
-1. Data & EDA: records before and after cleaning, gold set labels, weekly post volume, post length and top words per platform
-2. RQ1 Models: accuracy, macro-F1, F1 by class and confusion matrices for the R lexicon and Spark MLlib
-3. RQ2 Platforms: sentiment share on Twitter and Hacker News, and the weekly positive and negative share
-4. RQ3 Scalability: execution time and peak memory of R and Spark at ~10.7K, ~106K and ~515K rows
+To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
+To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF.
+
+It presents nine figures, each with a short interpretation:
+
+The data: daily post volume, words per post and the most frequent words per platform
+Sentiment on the two platforms (RQ2): sentiment share and the weekly positive and negative share
+Model performance (RQ1): accuracy, macro-F1, F1 by class and confusion matrices for the R lexicon and Spark MLlib
+R compared with Spark (RQ3): execution time and peak memory at ~10.7K, ~106K and ~515K rows
 
 All numbers come from the result files in this repo (BDA_R_analysis/output/, BDA_goldset/gold_set_output/, BDA_evaluation/evaluation_output/ and BDA_benchmark/benchmark_output/), so they match the report.
 
