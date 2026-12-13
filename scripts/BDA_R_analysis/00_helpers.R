@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), November-December 2026. Reviewed, run and checked by Nurshurayani binti Samsudin.
 # ============================================================
 # 00_helpers.R  -  fungsi kongsi (dipanggil oleh skrip 01 & 02)
 # ============================================================
