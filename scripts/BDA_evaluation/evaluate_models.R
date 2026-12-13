@@ -4,7 +4,6 @@
 #   - Accuracy, per-class precision / recall / F1, macro-F1
 #   - Confusion matrix for each model
 #   - Comparison plots (R lexicon vs Spark MLlib)
-# Author: Yusrina binti Mohammad Yuseri (Member 4)
 # AI-assisted (Claude), 2026-11-25; updated 2026-12-04
 # =============================================================
 
