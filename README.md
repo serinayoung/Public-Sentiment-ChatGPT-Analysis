@@ -106,15 +106,15 @@ Label your own file in Google Sheets, then save it as CSV in BDA_goldset/labelle
 
 The dashboard is Group_13_Dashboard.html in the main folder. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
 
-To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
-To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF.
+- To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
+- To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF.
 
 It presents nine figures, each with a short interpretation:
 
-The data: daily post volume, words per post and the most frequent words per platform
-Sentiment on the two platforms (RQ2): sentiment share and the weekly positive and negative share
-Model performance (RQ1): accuracy, macro-F1, F1 by class and confusion matrices for the R lexicon and Spark MLlib
-R compared with Spark (RQ3): execution time and peak memory at ~10.7K, ~106K and ~515K rows
+1. The data: daily post volume, words per post and the most frequent words per platform
+2. Sentiment on the two platforms (RQ2): sentiment share and the weekly positive and negative share
+3. Model performance (RQ1): accuracy, macro-F1, F1 by class and confusion matrices for the R lexicon and Spark MLlib
+4. R compared with Spark (RQ3): execution time and peak memory at ~10.7K, ~106K and ~515K rows
 
 All numbers come from the result files in this repo (BDA_R_analysis/output/, BDA_goldset/gold_set_output/, BDA_evaluation/evaluation_output/ and BDA_benchmark/benchmark_output/), so they match the report.
 
