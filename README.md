@@ -38,8 +38,21 @@ About bdstar, it has no train split, so we train on its test file, which is the 
 [PIPELINE]
 
 - loader.py copies the raw sources and the gold set into a SQLite database. clean_data.py turns that into a second, cleaned database, which is frozen once shared. R and Spark both read from the cleaned database. Their predictions are scored against the gold set and the final step compares Twitter with Hacker News.
-- Stack: Python 3.13 (pandas, sqlite3), SQLite, R 4.6.1 with RStudio, Apache Spark 3.5.9 on Java 17, and Google Sheets for labelling.
-- Repository layout: everything is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts alongside them. The databases and raw data are not in the repo.
+- Stack: Python 3.13 (pandas, sqlite3), SQLite, R 4.6.1 with RStudio, Apache Spark (PySpark 4.3.0) on Java 17, and Google Sheets for labelling.
+- Repository layout: all code is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts in bda_spark/. The visualisation dashboard is in dashboard/, next to scripts/. The databases and raw data are not in the repo.
+
+```
+README.md
+dashboard/
+    Group_13_Dashboard.html       visualisation dashboard (open in a browser)
+scripts/
+    loader.py, clean_data.py      Part 1: ingestion and cleaning (Python)
+    BDA_R_analysis/               Part 2: R analysis, EDA and lexicon sentiment
+    bda_spark/                    Part 3: Spark pipeline
+    BDA_goldset/                  Part 4: gold set sampling and Fleiss' Kappa
+    BDA_evaluation/               Part 4: model evaluation
+    BDA_benchmark/                Part 4: R vs Spark benchmark results and plots
+```
 
 
 [HOW TO RUN]
@@ -87,7 +100,22 @@ Label your own file in Google Sheets, then save it as CSV in BDA_goldset/labelle
 3) BDA_evaluation/evaluate_models.R compares the R and Spark models on accuracy, macro-F1, F1 by class and confusion matrices.
 4) BDA_benchmark/benchmark_plots.R plots the R and Spark benchmark results for time and memory.
    
-- Steps 3 to 5 run directly from the files already in the repo. Results are saved in gold_set_output/, evaluation_output/ and benchmark_output/ and the final plots are in the last two.
+- Steps 2 to 4 run directly from the files already in the repo. Results are saved in gold_set_output/, evaluation_output/ and benchmark_output/ and the final plots are in the last two.
+
+
+[VISUALISATION DASHBOARD]
+
+The dashboard is dashboard/Group_13_Dashboard.html. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
+- To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
+- To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF. All four tabs are printed.
+
+It has four tabs, and each chart shows exact values on hover and has a Show table option:
+1. Data & EDA: records before and after cleaning, gold set labels, weekly post volume, post length and top words per platform
+2. RQ1 Models: accuracy, macro-F1, F1 by class and confusion matrices for the R lexicon and Spark MLlib
+3. RQ2 Platforms: sentiment share on Twitter and Hacker News, and the weekly positive and negative share
+4. RQ3 Scalability: execution time and peak memory of R and Spark at ~10.7K, ~106K and ~515K rows
+
+All numbers come from the result files in this repo (BDA_R_analysis/output/, BDA_goldset/gold_set_output/, BDA_evaluation/evaluation_output/ and BDA_benchmark/benchmark_output/), so they match the report.
 
 [CLEANING]
 
