@@ -4,7 +4,6 @@
 #   - Combined results table (time, memory, Spark/R ratio)
 #   - Plot 1: median execution time vs dataset size
 #   - Plot 2: median peak memory vs dataset size
-# Author: Yusrina binti Mohammad Yuseri (Member 4)
 # AI-assisted (Claude), 2026-12-04
 # =============================================================
 
