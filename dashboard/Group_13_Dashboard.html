@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group 13 · Public Sentiment Towards ChatGPT · Dashboard</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink-2:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,0.10);
+  --r:#257de0; --spark:#f47230; --tw:#00b894; --hn:#6a4ce2; --clean:#666666; --raw:#d6d6d6;
+  --neg:#ec4647; --neu:#b3b3b3; --pos:#257de0; --neu-ink:#191919;
+  --accent:#1b64be; --tab-bg:#ececec;
+  --h1:#cce3fd; --h2:#9dc8f7; --h3:#6aabf1; --h4:#338ced; --h5:#2370cd; --h6:#1757ac; --h7:#0e3d7e;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink-2:#9c9c9c;
+    --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,0.10);
+    --r:#338ced; --spark:#e76624; --tw:#00a888; --hn:#9887ef; --clean:#9c9c9c; --raw:#474747;
+    --neg:#eb6263; --neu:#6b6b6b; --pos:#338ced; --neu-ink:#ffffff;
+    --accent:#6aabf1; --tab-bg:#262626;
+    --h1:#0e3d7e; --h2:#0f4a96; --h3:#1757ac; --h4:#1b64be; --h5:#2370cd; --h6:#338ced; --h7:#84b9f3;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink-2:#9c9c9c;
+  --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,0.10);
+  --r:#338ced; --spark:#e76624; --tw:#00a888; --hn:#9887ef; --clean:#9c9c9c; --raw:#474747;
+  --neg:#eb6263; --neu:#6b6b6b; --pos:#338ced; --neu-ink:#ffffff;
+  --accent:#6aabf1; --tab-bg:#262626;
+  --h1:#0e3d7e; --h2:#0f4a96; --h3:#1757ac; --h4:#1b64be; --h5:#2370cd; --h6:#338ced; --h7:#84b9f3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.viz-root{background:var(--page);color:var(--ink);min-height:100vh;padding:28px 20px 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:700}
+header p.sub{margin:0;color:var(--ink-2);font-size:14px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.themebtn{border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 20px}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.35}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;background:var(--tab-bg);padding:5px;border-radius:10px;width:fit-content}
+nav.tabs button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--ring)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section[role="tabpanel"]{display:none}
+section[role="tabpanel"].active{display:block}
+.lead{font-size:15px;line-height:1.5;margin:0 0 14px;max-width:900px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 16px 12px;margin-bottom:14px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px}
+.card .take{margin:0 0 10px;font-size:13px;color:var(--ink-2);line-height:1.45}
+.chart{position:relative;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.line{height:3px;width:16px;border-radius:2px}
+details{margin-top:8px;font-size:13px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+table{border-collapse:collapse;margin-top:8px;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-2);font-weight:600}
+.note{font-size:12px;color:var(--ink-2);line-height:1.45;margin:8px 0 0}
+.callout{border-left:3px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;padding:10px 14px;font-size:13px;line-height:1.5;margin:0 0 14px;border-top:1px solid var(--ring);border-right:1px solid var(--ring);border-bottom:1px solid var(--ring)}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--surface);color:var(--ink);border:1px solid var(--ring);box-shadow:0 4px 16px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;display:none;min-width:120px;max-width:260px}
+.tip .t{color:var(--ink-2);margin-bottom:4px}
+.tip .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .row b{font-size:13px}
+.tip .k{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.hit{fill:transparent;cursor:default}
+.hit:focus{outline:none}
+.mark-hover{filter:brightness(1.12)}
+footer{margin-top:24px;font-size:12px;color:var(--ink-2);line-height:1.6}
+footer a{color:var(--accent)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media print{.viz-root{background:#fff}section[role="tabpanel"]{display:block !important;break-before:page}nav.tabs,.themebtn{display:none}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+<div class="wrap">
+<header>
+  <div class="topbar">
+    <div>
+      <h1>Public Sentiment Towards ChatGPT: Twitter vs Hacker News</h1>
+      <p class="sub">KD44103 Big Data Analytics · Group 13 · Visualisation dashboard · Data: January to March 2023 · R, SQL (SQLite) and Apache Spark</p>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">Toggle dark mode</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">514,491</div><div class="l">posts analysed: 493,732 tweets and 20,759 Hacker News comments</div></div>
+    <div class="kpi"><div class="v">926</div><div class="l">tweets in the human-labelled gold set (Fleiss' κ = 0.406, moderate)</div></div>
+    <div class="kpi"><div class="v">0.502</div><div class="l">best macro-F1 (Spark MLlib), against 0.428 for the R lexicon</div></div>
+    <div class="kpi"><div class="v">12.85 s</div><div class="l">R at ~515K rows, against 30.60 s for Spark on the same laptop</div></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button role="tab" id="tab-data" aria-controls="p-data" aria-selected="true">Data &amp; EDA</button>
+  <button role="tab" id="tab-rq1" aria-controls="p-rq1" aria-selected="false" tabindex="-1">RQ1 · Models</button>
+  <button role="tab" id="tab-rq2" aria-controls="p-rq2" aria-selected="false" tabindex="-1">RQ2 · Platforms</button>
+  <button role="tab" id="tab-rq3" aria-controls="p-rq3" aria-selected="false" tabindex="-1">RQ3 · Scalability</button>
+</nav>
+
+<!-- ============ DATA & EDA ============ -->
+<section role="tabpanel" id="p-data" aria-labelledby="tab-data" class="active">
+  <p class="lead">Three sources were loaded into SQLite and cleaned, and a 1,050-tweet gold set was labelled by the four members. Twitter is far larger, shorter and more promotional; Hacker News is smaller, longer and more technical.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Records before and after cleaning</h3>
+      <p class="take">Cleaning removed about 1% of records or less in each dataset.</p>
+      <div class="chart" id="c-clean"></div>
+      <details><summary>Show table</summary><div id="t-clean"></div></details>
+    </div>
+    <div class="card">
+      <h3>Gold set: human labels</h3>
+      <p class="take">Neutral dominates (73.8%), so macro-F1 is the main metric for RQ1.</p>
+      <div class="chart" id="c-gold"></div>
+      <p class="note">1,050 tweets sampled (350 per month); 926 kept after removing skipped and tied tweets. Agreement on 162 shared tweets: Fleiss' κ = 0.406; all four annotators agreed on 45.1%.</p>
+      <details><summary>Show table</summary><div id="t-gold"></div></details>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Weekly volume of ChatGPT posts</h3>
+    <p class="take">Twitter jumps around big announcements (new Bing on 7 Feb, GPT-4 on 14 Mar); Hacker News grows more steadily. Separate scales: Twitter has about 24 times more posts.</p>
+    <div class="grid2" style="gap:10px">
+      <div class="chart" id="c-vol-tw"></div>
+      <div class="chart" id="c-vol-hn"></div>
+    </div>
+    <p class="note">Weeks start on Monday. The first and last weeks are partial (data run from early January to 29 March for Twitter and 31 March for Hacker News). The 45 Hacker News comments from the last days of December are left out of the weekly charts. Busiest days: Twitter 15 Mar (11,746) and 7 Feb (10,828); Hacker News 31 Mar (482).</p>
+    <details><summary>Show table</summary><div id="t-vol"></div></details>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Post length (words per post)</h3>
+      <p class="take">Hacker News comments are about three times longer than tweets.</p>
+      <div class="chart" id="c-len"></div>
+      <details><summary>Show table</summary><div id="t-len"></div></details>
+    </div>
+    <div class="card">
+      <h3>What each platform talks about</h3>
+      <p class="take">Twitter: hashtags and brands (news, promotion). Hacker News: technical words.</p>
+      <div class="legend"><span>Top 8 words per platform after removing stop words and query terms (chatgpt, chat, gpt, openai)</span></div>
+      <div class="grid2" style="gap:8px">
+        <div class="chart" id="c-words-tw"></div>
+        <div class="chart" id="c-words-hn"></div>
+      </div>
+      <details><summary>Show all 15 words per platform</summary><div id="t-words"></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RQ1 ============ -->
+<section role="tabpanel" id="p-rq1" aria-labelledby="tab-rq1">
+  <p class="lead"><b>RQ1:</b> How do the R lexicon model (tidytext, Bing) and Spark MLlib (TF-IDF + Logistic Regression) compare on the 926-tweet human-labelled gold set?</p>
+  <div class="callout"><b>Answer:</b> Spark MLlib is better on both measures and in every class (macro-F1 0.502 vs 0.428), but neither model is strong. Spark scored 0.671 on held-out bdstar data, so its model-generated training labels do not fully match human judgement.</div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Overall scores</h3>
+      <p class="take">Macro-F1 weights the three classes equally; accuracy alone would reward predicting "neutral".</p>
+      <div class="legend" id="lg-rq1"></div>
+      <div class="chart" id="c-overall"></div>
+      <details><summary>Show table</summary><div id="t-overall"></div></details>
+    </div>
+    <div class="card">
+      <h3>F1-score by sentiment class</h3>
+      <p class="take">Negative is the hardest class for both models (only 10% of the gold set).</p>
+      <div class="legend" id="lg-rq1b"></div>
+      <div class="chart" id="c-f1"></div>
+      <details><summary>Show precision, recall and F1</summary><div id="t-f1"></div></details>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Confusion matrices (row % = share of each true class)</h3>
+    <p class="take">Both models often label neutral tweets as positive (258 for R, 200 for Spark): news headlines and promotions use positive words without giving an opinion.</p>
+    <div class="grid2" style="gap:18px">
+      <div class="chart" id="c-cm-r"></div>
+      <div class="chart" id="c-cm-s"></div>
+    </div>
+    <details><summary>Show counts</summary><div id="t-cm"></div></details>
+  </div>
+</section>
+
+<!-- ============ RQ2 ============ -->
+<section role="tabpanel" id="p-rq2" aria-labelledby="tab-rq2">
+  <p class="lead"><b>RQ2:</b> How does public sentiment towards ChatGPT differ between Twitter and Hacker News? (R lexicon applied to all 493,732 tweets and 20,759 comments.)</p>
+  <div class="callout"><b>Answer:</b> Hacker News is more polarised: more positive (54.3% vs 41.3%) and more negative (24.1% vs 16.6%), while Twitter has about twice the neutral share. The gap is probably overstated, because longer comments contain more sentiment words and the lexicon leans towards "positive".</div>
+  <div class="card">
+    <h3>Sentiment share by platform</h3>
+    <p class="take">Share of posts labelled negative, neutral and positive.</p>
+    <div class="legend" id="lg-rq2"></div>
+    <div class="chart" id="c-share"></div>
+    <details><summary>Show table</summary><div id="t-share"></div></details>
+  </div>
+  <div class="card">
+    <h3>Weekly share of positive and negative posts</h3>
+    <p class="take">Shares stay stable through the quarter; the negative share peaks slightly in the week of 6 February (new Bing and Bard announcements).</p>
+    <div class="legend" id="lg-rq2b"></div>
+    <div class="grid2" style="gap:10px">
+      <div class="chart" id="c-wk-tw"></div>
+      <div class="chart" id="c-wk-hn"></div>
+    </div>
+    <p class="note">The 45 Hacker News comments from the last days of December are left out because they are too few to give a stable weekly share.</p>
+    <details><summary>Show table</summary><div id="t-wk"></div></details>
+  </div>
+</section>
+
+<!-- ============ RQ3 ============ -->
+<section role="tabpanel" id="p-rq3" aria-labelledby="tab-rq3">
+  <p class="lead"><b>RQ3:</b> As data grows from ~10K to ~515K records, is Spark more efficient than R in execution time and memory? Median of three runs, R and Spark on the same laptop (AMD Ryzen 3 3250U, 8 GB RAM), same sampled rows.</p>
+  <div class="callout"><b>Answer: No.</b> R was faster and used less memory at every size. The time gap narrowed from 47.2× to 2.4× as Spark's ~10 s start-up cost was spread over more rows, but from ~106K to ~515K rows Spark's time still rose more (15.3 s vs 10.4 s), so Spark would not overtake R on a single machine.</div>
+  <div class="legend" id="lg-rq3"></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Median execution time (seconds)</h3>
+      <p class="take">Spark time includes training and prediction; R time covers lexicon scoring only.</p>
+      <div class="chart" id="c-time"></div>
+    </div>
+    <div class="card">
+      <h3>Median peak memory (MB)</h3>
+      <p class="take">Spark starts high because of the Java Virtual Machine. R: gc() statistics; Spark: Python + JVM process peak, so compare with caution.</p>
+      <div class="chart" id="c-mem"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Benchmark results</h3>
+    <div id="t-bench"></div>
+    <p class="note">bdstar IDs restart in its test and validation splits, so 10,000 / 100,000 / 500,000 sampled IDs gave 10,676 / 105,959 / 514,584 rows. Spark drops one tweet with empty text at the largest size (514,583 rows).</p>
+    <details><summary>Spark repeated on a second laptop</summary><div id="t-bench2"></div><p class="note">The second laptop was faster for Spark at ~515K rows but showed the same pattern, so the RQ3 comparison uses Laptop 1, where R was also run.</p></details>
+  </div>
+</section>
+
+<footer>
+  Sources: result files in the project repository (<a href="https://github.com/serinayoung/Public-Sentiment-ChatGPT-Analysis">github.com/serinayoung/Public-Sentiment-ChatGPT-Analysis</a>): <code>BDA_R_analysis/output</code>, <code>BDA_goldset/gold_set_output</code>, <code>BDA_evaluation/evaluation_output</code> and <code>BDA_benchmark</code>. Full method and limitations: Group_13_FinalReport.pdf.<br>
+  Group 13: Yusrina binti Mohammad Yuseri · Nurnisriza binti De Afendi · Esther Christine Jude Valentine · Nurshurayani binti Samsudin
+</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script>
+const DATA = {"clean": [{"name": "Tweets", "raw": 500036, "clean": 493732}, {"name": "Hacker News", "raw": 20802, "clean": 20770}, {"name": "bdstar", "raw": 877240, "clean": 868839}], "weekly": {"Hacker News": {"weeks": ["2022-12-26", "2023-01-02", "2023-01-09", "2023-01-16", "2023-01-23", "2023-01-30", "2023-02-06", "2023-02-13", "2023-02-20", "2023-02-27", "2023-03-06", "2023-03-13", "2023-03-20", "2023-03-27"], "total": [45, 1129, 1101, 1015, 1386, 1705, 1881, 1888, 1365, 1204, 1535, 2021, 2743, 1741], "pos": [0.5333, 0.5323, 0.5577, 0.5488, 0.5635, 0.5437, 0.5178, 0.5297, 0.5231, 0.5498, 0.5681, 0.5458, 0.5447, 0.5416], "neg": [0.1556, 0.2631, 0.2234, 0.2562, 0.2136, 0.237, 0.2679, 0.2564, 0.252, 0.2251, 0.2169, 0.2449, 0.2395, 0.2384]}, "Twitter": {"weeks": ["2023-01-02", "2023-01-09", "2023-01-16", "2023-01-23", "2023-01-30", "2023-02-06", "2023-02-13", "2023-02-20", "2023-02-27", "2023-03-06", "2023-03-13", "2023-03-20", "2023-03-27"], "total": [18548, 33490, 33617, 37366, 41834, 53119, 40752, 35905, 35767, 33047, 55759, 50207, 24321], "pos": [0.4234, 0.4088, 0.4134, 0.4072, 0.3989, 0.3919, 0.4101, 0.4182, 0.4341, 0.3995, 0.4302, 0.4187, 0.4155], "neg": [0.1588, 0.1595, 0.167, 0.1653, 0.1724, 0.18, 0.1734, 0.1743, 0.1534, 0.162, 0.1507, 0.1667, 0.1765]}}, "len": {"Twitter": {"posts": 493732, "median": 22.0, "mean": 23.4, "p90": 42.0}, "HN": {"posts": 20759, "median": 64.0, "mean": 95.1, "p90": 206.0}}, "words": {"Twitter": [["ai", 199513], ["google", 27557], ["artificialintelligence", 25377], ["technology", 20639], ["write", 19389], ["time", 18340], ["microsoft", 17583], ["chatbot", 15923], ["tech", 15673], ["people", 15645], ["future", 15568], ["bing", 14915], ["content", 14140], ["language", 13727], ["gpt4", 13475]], "HN": [["ai", 6210], ["people", 6101], ["time", 3449], ["model", 3383], ["code", 3299], ["google", 3217], ["human", 2974], ["language", 2697], ["data", 2682], ["search", 2489], ["answer", 2401], ["text", 2263], ["write", 2172], ["lot", 2096], ["models", 1897]]}, "m": {"R": {"acc": 0.5022, "f1": 0.4283}, "S": {"acc": 0.5832, "f1": 0.5022}}, "pc": {"R": {"negative": {"p": 0.2308, "r": 0.3548, "f1": 0.2797, "n": 93}, "neutral": {"p": 0.8256, "r": 0.4714, "f1": 0.6002, "n": 683}, "positive": {"p": 0.2799, "r": 0.7333, "f1": 0.4052, "n": 150}}, "S": {"negative": {"p": 0.3013, "r": 0.5054, "f1": 0.3775, "n": 93}, "neutral": {"p": 0.8644, "r": 0.5695, "f1": 0.6867, "n": 683}, "positive": {"p": 0.325, "r": 0.6933, "f1": 0.4426, "n": 150}}}, "cm": {"R": [[33, 35, 25], [103, 322, 258], [7, 33, 110]], "S": [[47, 30, 16], [94, 389, 200], [15, 31, 104]]}, "share": {"HN": {"p": [0.2415, 0.2158, 0.5427], "n": [5013, 4480, 11266]}, "Twitter": {"p": [0.1662, 0.4211, 0.4126], "n": [82081, 207920, 203731]}}, "b": {"rows_r": [10676, 105959, 514584], "rows_s": [10676, 105959, 514583], "rt": [0.22, 2.47, 12.85], "st": [10.39, 15.26, 30.6], "rm": [425.4, 700.3, 1350.0], "sm": [1804.1, 2366.7, 3064.4]}};
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const root=document.getElementById("root");
+const tip=document.getElementById("tip");
+const fmtInt=n=>Math.round(n).toLocaleString("en-US");
+const pct=(v,d=1)=>(v*100).toFixed(d)+"%";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs){if(k==="style")Object.assign(e.style,attrs[k]);else e.setAttribute(k,attrs[k]);}if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,o={}){const t=el("text",{x,y,"font-size":o.size||12,"text-anchor":o.anchor||"start","dominant-baseline":o.base||"auto"},parent);t.style.fill=o.fill||"var(--ink-2)";if(o.weight)t.setAttribute("font-weight",o.weight);t.textContent=s;return t;}
+function cv(name){return getComputedStyle(root).getPropertyValue(name).trim();}
+function rr(x,y,w,h,r,dir){ // rounded only on the data end
+  r=Math.min(r,Math.abs(dir==="up"?h:w)/2);
+  if(dir==="up") return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;
+  return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`;
+}
+// ---- tooltip ----
+function showTip(ev,title,rows){
+  tip.replaceChildren();
+  if(title){const d=document.createElement("div");d.className="t";d.textContent=title;tip.appendChild(d);}
+  rows.forEach(r=>{const row=document.createElement("div");row.className="row";const l=document.createElement("span");
+    if(r.color){const k=document.createElement("span");k.className="k";k.style.background=r.color;l.appendChild(k);}
+    l.appendChild(document.createTextNode(r.name));const v=document.createElement("b");v.textContent=r.value;row.append(l,v);tip.appendChild(row);});
+  tip.style.display="block";
+  let x,y;
+  if(ev.clientX!==undefined && ev.type!=="focus"){x=ev.clientX;y=ev.clientY;}
+  else{const b=ev.target.getBoundingClientRect();x=b.left+b.width/2;y=b.top;}
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=x+14, ly=y-th-10;
+  if(lx+tw>window.innerWidth-8) lx=x-tw-14;
+  if(ly<8) ly=y+16;
+  tip.style.left=lx+"px"; tip.style.top=ly+"px";
+}
+function hideTip(){tip.style.display="none";}
+function bindTip(target,mark,title,rows){
+  target.setAttribute("tabindex","0");
+  const on=e=>{showTip(e,title,rows());if(mark)mark.classList.add("mark-hover");};
+  const off=()=>{hideTip();if(mark)mark.classList.remove("mark-hover");};
+  target.addEventListener("pointermove",on);target.addEventListener("pointerleave",off);
+  target.addEventListener("focus",on);target.addEventListener("blur",off);
+}
+// ---- legend ----
+function legend(id,items,kind){const c=document.getElementById(id);c.replaceChildren();c.className="legend";
+  items.forEach(it=>{const s=document.createElement("span");const i=document.createElement("i");if(kind==="line")i.className="line";i.style.background=it.color;s.append(i,document.createTextNode(it.name));c.appendChild(s);});}
+// ---- table ----
+function table(id,head,rows){const c=document.getElementById(id);c.replaceChildren();const t=document.createElement("table");
+  const tr=document.createElement("tr");head.forEach(h=>{const th=document.createElement("th");th.textContent=h;tr.appendChild(th);});t.appendChild(tr);
+  rows.forEach(r=>{const tr=document.createElement("tr");r.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});t.appendChild(tr);});c.appendChild(t);}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;const n=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return n*p;}
+function ticks(max,n=4){const s=max/n;return Array.from({length:n+1},(_,i)=>i*s);}
+
+// ---- horizontal bars (single series) ----
+function hbars(id,items,o){
+  const c=document.getElementById(id);c.replaceChildren();
+  const W=c.clientWidth||400, rowH=o.rowH||26, lw=o.labelW||110, rp=o.rightPad||64, top=o.title?22:4;
+  const H=top+items.length*rowH+4;
+  const svg=el("svg",{width:W,height:H,role:"img","aria-label":o.aria},c);
+  if(o.title) txt(svg,0,14,o.title,{size:12,fill:"var(--ink)",weight:600});
+  const max=o.max||Math.max(...items.map(d=>d.value));
+  const x=v=>lw+(W-lw-rp)*v/max;
+  el("line",{x1:lw,x2:lw,y1:top,y2:H-2,style:{stroke:"var(--axis)"}},svg);
+  items.forEach((d,i)=>{
+    const y=top+i*rowH, bh=rowH-8;
+    txt(svg,lw-8,y+bh/2+1,d.label,{anchor:"end",base:"middle",fill:"var(--ink)"});
+    const w=Math.max(2,x(d.value)-lw);
+    const p=el("path",{d:rr(lw,y+2,w,bh,4,"right")},svg);p.style.fill=d.color||o.color;
+    txt(svg,lw+w+6,y+bh/2+1,o.fmt(d.value),{base:"middle"});
+    const hit=el("rect",{x:0,y:y,width:W,height:rowH,class:"hit"},svg);
+    bindTip(hit,p,d.tipTitle||d.label,()=>[{name:o.valueName||"Value",value:o.tipFmt?o.tipFmt(d):o.fmt(d.value),color:d.color||o.color}]);
+  });
+}
+// ---- vertical grouped bars ----
+function gbars(id,cats,series,o){
+  const c=document.getElementById(id);c.replaceChildren();
+  const W=c.clientWidth||420,H=o.H||240,m={t:18,r:8,b:28,l:40};
+  const svg=el("svg",{width:W,height:H,role:"img","aria-label":o.aria},c);
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, max=o.max;
+  const y=v=>m.t+ih-ih*v/max;
+  ticks(max,o.nt||4).forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),style:{stroke:t===0?"var(--axis)":"var(--grid)"}},svg);txt(svg,m.l-6,y(t)+4,o.tfmt(t),{anchor:"end",size:11});});
+  const gw=iw/cats.length, bw=Math.min(44,(gw*0.7)/series.length), gap=2;
+  cats.forEach((cat,ci)=>{
+    const gx=m.l+ci*gw+(gw-(bw*series.length+gap*(series.length-1)))/2;
+    txt(svg,m.l+ci*gw+gw/2,H-8,cat,{anchor:"middle",fill:"var(--ink)"});
+    series.forEach((s,si)=>{
+      const v=s.values[ci], bx=gx+si*(bw+gap), by=y(v);
+      const p=el("path",{d:rr(bx,by,bw,m.t+ih-by,4,"up")},svg);p.style.fill=s.color;
+      txt(svg,bx+bw/2,by-5,o.fmt(v),{anchor:"middle",size:11,fill:"var(--ink)"});
+    });
+    const hit=el("rect",{x:m.l+ci*gw,y:m.t,width:gw,height:ih,class:"hit"},svg);
+    bindTip(hit,null,cat,()=>series.map(s=>({name:s.name,value:o.fmt(s.values[ci]),color:s.color})));
+  });
+}
+// ---- line chart (categorical x) ----
+function lines(id,xs,series,o){
+  const c=document.getElementById(id);c.replaceChildren();
+  const W=c.clientWidth||420,H=o.H||220,m={t:o.title?30:14,r:o.endLabels?78:22,b:26,l:o.l||48};
+  const svg=el("svg",{width:W,height:H,role:"img","aria-label":o.aria},c);
+  if(o.title) txt(svg,0,14,o.title,{size:12,fill:"var(--ink)",weight:600});
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, max=o.max, min=o.min||0;
+  const x=i=>o.band?m.l+iw*(i+0.5)/xs.length:m.l+(xs.length===1?iw/2:iw*i/(xs.length-1));
+  const y=v=>m.t+ih-ih*(v-min)/(max-min);
+  ticks(max-min,o.nt||4).map(t=>t+min).forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),style:{stroke:t===min?"var(--axis)":"var(--grid)"}},svg);txt(svg,m.l-6,y(t)+4,o.tfmt(t),{anchor:"end",size:11});});
+  (o.xticks||xs.map((_,i)=>i)).forEach(i=>txt(svg,x(i),H-8,o.xfmt?o.xfmt(xs[i]):xs[i],{anchor:(i===xs.length-1&&!o.endLabels&&xs.length>3)?"end":"middle",size:11}));
+  (o.annos||[]).forEach(a=>{const ax=x(a.i);el("line",{x1:ax,x2:ax,y1:m.t,y2:m.t+ih,style:{stroke:"var(--axis)","stroke-dasharray":"3 3"}},svg);txt(svg,ax+4,m.t+10,a.text,{size:10});});
+  const dots=[];
+  series.forEach(s=>{
+    const d=s.values.map((v,i)=>(i?"L":"M")+x(i)+","+y(v)).join("");
+    const p=el("path",{d,fill:"none","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},svg);p.style.stroke=s.color;
+    s.values.forEach((v,i)=>{ if(o.dots){const ci=el("circle",{cx:x(i),cy:y(v),r:4.5,"stroke-width":2},svg);ci.style.fill="var(--surface)";ci.style.stroke=s.color;}
+      if(o.valueLabels){txt(svg,x(i),y(v)+(s.labelBelow?16:-9),o.fmt(v),{anchor:"middle",size:11,fill:"var(--ink)"});} });
+    if(o.endLabels){const li=s.values.length-1;txt(svg,x(li)+10,y(s.values[li])+4,s.name,{size:12,fill:"var(--ink)",weight:600});}
+  });
+  // crosshair
+  const cross=el("line",{y1:m.t,y2:m.t+ih,style:{stroke:"var(--axis)",display:"none"}},svg);
+  const step=o.band?iw/xs.length:(xs.length>1?iw/(xs.length-1):iw);
+  xs.forEach((xv,i)=>{
+    const hit=el("rect",{x:x(i)-step/2,y:m.t,width:step,height:ih,class:"hit"},svg);
+    hit.addEventListener("pointerenter",()=>{cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.style.display="";});
+    hit.addEventListener("pointerleave",()=>{cross.style.display="none";});
+    bindTip(hit,null,(o.tipX?o.tipX(xv,i):xv),()=>series.map(s=>({name:s.name,value:o.fmt(s.values[i]),color:s.color})));
+  });
+}
+// ---- 100% stacked horizontal ----
+function stack100(id,rows,parts,o){
+  const c=document.getElementById(id);c.replaceChildren();
+  const W=c.clientWidth||600,lw=110,rowH=46,H=rows.length*rowH+22;
+  const svg=el("svg",{width:W,height:H,role:"img","aria-label":o.aria},c);
+  const iw=W-lw-20;
+  [0,.25,.5,.75,1].forEach(t=>{const gx=lw+iw*t;el("line",{x1:gx,x2:gx,y1:0,y2:H-20,style:{stroke:"var(--grid)"}},svg);txt(svg,gx,H-4,(t*100)+"%",{anchor:"middle",size:11});});
+  rows.forEach((r,ri)=>{
+    const y=ri*rowH+6, bh=rowH-16; let x0=lw;
+    txt(svg,lw-8,y+bh/2+1,r.label,{anchor:"end",base:"middle",fill:"var(--ink)",weight:600});
+    parts.forEach((p,pi)=>{
+      const v=r.values[pi], w=iw*v, last=pi===parts.length-1, first=pi===0;
+      const gw=last?w:w-2;
+      const rect=el("rect",{x:x0,y,width:Math.max(0,gw),height:bh,rx:(first||last)?4:0},svg);rect.style.fill=p.color;
+      if(gw>44) txt(svg,x0+gw/2,y+bh/2+1,pct(v),{anchor:"middle",base:"middle",fill:p.ink||"#ffffff",weight:600});
+      const hit=el("rect",{x:x0,y:y-3,width:w,height:bh+6,class:"hit"},svg);
+      bindTip(hit,rect,r.label+" · "+p.name,()=>[{name:"Share",value:pct(v),color:p.color},{name:"Posts",value:fmtInt(r.counts[pi])}]);
+      x0+=w;
+    });
+  });
+}
+// ---- confusion heatmap ----
+function heat(id,title,labels,counts){
+  const c=document.getElementById(id);c.replaceChildren();
+  const W=Math.min(c.clientWidth||380,440),lw=78,top=46,cell=(W-lw-6)/3,H=top+cell*3+6;
+  const svg=el("svg",{width:W,height:H,role:"img","aria-label":title+" confusion matrix"},c);
+  txt(svg,0,14,title,{size:12,fill:"var(--ink)",weight:600});
+  txt(svg,lw+cell*1.5,30,"Predicted",{anchor:"middle",size:11});
+  labels.forEach((l,j)=>txt(svg,lw+cell*j+cell/2,42,l,{anchor:"middle",size:11,fill:"var(--ink)"}));
+  const ramp=["--h1","--h2","--h3","--h4","--h5","--h6","--h7"];
+  labels.forEach((a,i)=>{
+    const tot=counts[i].reduce((s,v)=>s+v,0);
+    txt(svg,lw-8,top+cell*i+cell/2+4,a,{anchor:"end",size:11,fill:"var(--ink)"});
+    labels.forEach((p,j)=>{
+      const v=counts[i][j], sh=v/tot, k=Math.min(6,Math.floor(sh*7));
+      const r=el("rect",{x:lw+cell*j+1,y:top+cell*i+1,width:cell-2,height:cell-2,rx:4},svg);r.style.fill=`var(${ramp[k]})`;
+      const dark=k>=4; const ink=dark?"#ffffff":"#191919";
+      const isDark=getComputedStyle(root).colorScheme==="dark";
+      const fill=isDark?(k>=5?"#0b0b0b":"#ffffff"):ink;
+      txt(svg,lw+cell*j+cell/2,top+cell*i+cell/2-2,pct(sh,0),{anchor:"middle",size:14,weight:700,fill});
+      txt(svg,lw+cell*j+cell/2,top+cell*i+cell/2+15,"n = "+v,{anchor:"middle",size:11,fill});
+      const hit=el("rect",{x:lw+cell*j,y:top+cell*i,width:cell,height:cell,class:"hit"},svg);
+      bindTip(hit,r,`True ${a} → predicted ${p}`,()=>[{name:"Tweets",value:fmtInt(v)},{name:"Share of true "+a,value:pct(sh)}]);
+    });
+  });
+  const ax=el("text",{x:10,y:top+cell*1.5,"font-size":11,"text-anchor":"middle",transform:`rotate(-90 10 ${top+cell*1.5})`},svg);ax.style.fill="var(--ink-2)";ax.textContent="Human label";
+}
+
+// ================= render =================
+const D=DATA;
+function render(){
+  hideTip();
+  const TW=cv("--tw"),HN=cv("--hn"),R=cv("--r"),S=cv("--spark"),NEG=cv("--neg"),NEU=cv("--neu"),POS=cv("--pos"),NEUINK=cv("--neu-ink");
+  // --- cleaning
+  hbars("c-clean",D.clean.flatMap(d=>[{label:d.name+" raw",value:d.raw,color:"var(--raw)",tipTitle:d.name+" · raw"},{label:d.name+" cleaned",value:d.clean,color:"var(--clean)",tipTitle:d.name+" · cleaned"}]),
+    {aria:"Records before and after cleaning",fmt:fmtInt,labelW:142,rowH:24,valueName:"Records",tipFmt:d=>fmtInt(d.value)});
+  table("t-clean",["Dataset","Raw","After cleaning","Removed","Removed %"],D.clean.map(d=>[d.name,fmtInt(d.raw),fmtInt(d.clean),fmtInt(d.raw-d.clean),pct((d.raw-d.clean)/d.raw,2)]));
+  // --- gold
+  const gl=[["Neutral",683,NEU],["Positive",150,POS],["Negative",93,NEG]];
+  hbars("c-gold",gl.map(g=>({label:g[0],value:g[1],color:g[2]})),{aria:"Gold set label counts",fmt:v=>fmtInt(v)+" ("+pct(v/926)+")",rightPad:110,labelW:76,valueName:"Tweets"});
+  table("t-gold",["Label","Tweets","Share"],gl.map(g=>[g[0],fmtInt(g[1]),pct(g[1]/926)]));
+  // --- weekly volume
+  const wkLab=w=>{const d=new Date(w+"T00:00:00");return d.getDate()+" "+d.toLocaleString("en-GB",{month:"short"});};
+  const tw=D.weekly.Twitter, hn0=D.weekly["Hacker News"]; const hn={weeks:hn0.weeks.slice(1),total:hn0.total.slice(1),pos:hn0.pos.slice(1),neg:hn0.neg.slice(1)};
+  const annos=(ws)=>[{i:ws.indexOf("2023-02-06"),text:"Bing"},{i:ws.indexOf("2023-03-13"),text:"GPT-4"}];
+  const volOpt=(ws,title,max)=>({title,aria:title,max,nt:4,tfmt:v=>v>=1000?(v/1000)+"K":v,fmt:fmtInt,dots:true,xticks:ws.map((_,i)=>i).filter(i=>i%3===0),xfmt:wkLab,annos:annos(ws),
+     tipX:(w,i)=>"Week of "+wkLab(w)+((i===0||i===ws.length-1)?" (partial)":"")});
+  lines("c-vol-tw",tw.weeks,[{name:"Tweets",color:TW,values:tw.total}],volOpt(tw.weeks,"Twitter (tweets per week)",niceMax(Math.max(...tw.total))));
+  lines("c-vol-hn",hn.weeks,[{name:"Comments",color:HN,values:hn.total}],volOpt(hn.weeks,"Hacker News (comments per week)",niceMax(Math.max(...hn.total))));
+  table("t-vol",["Week of","Twitter","Hacker News"],tw.weeks.map((w,i)=>[wkLab(w),fmtInt(tw.total[i]),fmtInt(hn.total[hn.weeks.indexOf(w)]||0)]));
+  // --- length
+  gbars("c-len",["Median","Mean","90th percentile"],[{name:"Twitter",color:TW,values:[D.len.Twitter.median,D.len.Twitter.mean,D.len.Twitter.p90]},{name:"Hacker News",color:HN,values:[D.len.HN.median,D.len.HN.mean,D.len.HN.p90]}],
+    {aria:"Words per post",max:250,nt:5,tfmt:v=>v,fmt:v=>(+v).toFixed(v%1?1:0),H:230});
+  const lc=document.getElementById("c-len");const lg=document.createElement("div");lc.prepend(lg);lg.id="lg-len";legend("lg-len",[{name:"Twitter",color:TW},{name:"Hacker News",color:HN}]);
+  table("t-len",["Platform","Posts","Median words","Mean words","90th percentile"],[["Twitter",fmtInt(D.len.Twitter.posts),D.len.Twitter.median,D.len.Twitter.mean,D.len.Twitter.p90],["Hacker News",fmtInt(D.len.HN.posts),D.len.HN.median,D.len.HN.mean,D.len.HN.p90]]);
+  // --- words
+  const tk=n=>n>=1000?(n/1000).toFixed(n>=100000?0:1)+"K":fmtInt(n);
+  hbars("c-words-tw",D.words.Twitter.slice(0,8).map(d=>({label:d[0],value:d[1]})),{title:"Twitter",aria:"Top Twitter words",color:TW,fmt:tk,labelW:140,rightPad:44,rowH:22,valueName:"Count",tipFmt:d=>fmtInt(d.value)});
+  hbars("c-words-hn",D.words.HN.slice(0,8).map(d=>({label:d[0],value:d[1]})),{title:"Hacker News",aria:"Top Hacker News words",color:HN,fmt:tk,labelW:68,rightPad:40,rowH:22,valueName:"Count",tipFmt:d=>fmtInt(d.value)});
+  table("t-words",["Rank","Twitter word","Count","Hacker News word","Count"],D.words.Twitter.map((d,i)=>[i+1,d[0],fmtInt(d[1]),D.words.HN[i][0],fmtInt(D.words.HN[i][1])]));
+  // --- RQ1
+  legend("lg-rq1",[{name:"R lexicon",color:R},{name:"Spark MLlib",color:S}]);
+  legend("lg-rq1b",[{name:"R lexicon",color:R},{name:"Spark MLlib",color:S}]);
+  gbars("c-overall",["Accuracy","Macro-F1"],[{name:"R lexicon",color:R,values:[D.m.R.acc,D.m.R.f1]},{name:"Spark MLlib",color:S,values:[D.m.S.acc,D.m.S.f1]}],{aria:"Accuracy and macro-F1",max:1,nt:4,tfmt:v=>v.toFixed(2),fmt:v=>v.toFixed(3)});
+  table("t-overall",["Model","Accuracy","Macro-F1","n"],[["R lexicon (tidytext, Bing)",D.m.R.acc.toFixed(3),D.m.R.f1.toFixed(3),926],["Spark MLlib (TF-IDF + LogReg)",D.m.S.acc.toFixed(3),D.m.S.f1.toFixed(3),926]]);
+  const cls=["negative","neutral","positive"];
+  gbars("c-f1",["Negative","Neutral","Positive"],[{name:"R lexicon",color:R,values:cls.map(k=>D.pc.R[k].f1)},{name:"Spark MLlib",color:S,values:cls.map(k=>D.pc.S[k].f1)}],{aria:"F1 by class",max:1,nt:4,tfmt:v=>v.toFixed(2),fmt:v=>v.toFixed(3)});
+  table("t-f1",["Class","R precision","R recall","R F1","Spark precision","Spark recall","Spark F1","Support"],cls.map(k=>[k,D.pc.R[k].p.toFixed(3),D.pc.R[k].r.toFixed(3),D.pc.R[k].f1.toFixed(3),D.pc.S[k].p.toFixed(3),D.pc.S[k].r.toFixed(3),D.pc.S[k].f1.toFixed(3),D.pc.R[k].n]));
+  heat("c-cm-r","R lexicon",cls,D.cm.R); heat("c-cm-s","Spark MLlib",cls,D.cm.S);
+  table("t-cm",["Model · true label","→ negative","→ neutral","→ positive"],[...cls.map((k,i)=>["R · "+k,...D.cm.R[i].map(String)]),...cls.map((k,i)=>["Spark · "+k,...D.cm.S[i].map(String)])]);
+  // --- RQ2
+  const parts=[{name:"Negative",color:NEG},{name:"Neutral",color:NEU,ink:NEUINK},{name:"Positive",color:POS}];
+  legend("lg-rq2",parts);
+  stack100("c-share",[{label:"Twitter",values:D.share.Twitter.p,counts:D.share.Twitter.n},{label:"Hacker News",values:D.share.HN.p,counts:D.share.HN.n}],parts,{aria:"Sentiment share by platform"});
+  table("t-share",["Platform","Negative","Neutral","Positive","Posts"],[["Twitter",...D.share.Twitter.p.map(v=>pct(v)),fmtInt(D.share.Twitter.n.reduce((a,b)=>a+b))],["Hacker News",...D.share.HN.p.map(v=>pct(v)),fmtInt(D.share.HN.n.reduce((a,b)=>a+b))]]);
+  legend("lg-rq2b",[{name:"Positive share",color:POS},{name:"Negative share",color:NEG}],"line");
+  const hnW=hn.weeks, hnPos=hn.pos, hnNeg=hn.neg;
+  const shOpt=(ws,title)=>({title,aria:title,max:0.6,nt:3,tfmt:v=>Math.round(v*100)+"%",fmt:v=>pct(v),dots:true,xticks:ws.map((_,i)=>i).filter(i=>i%3===0),xfmt:wkLab,annos:annos(ws),tipX:w=>"Week of "+wkLab(w),H:210});
+  lines("c-wk-tw",tw.weeks,[{name:"Positive",color:POS,values:tw.pos},{name:"Negative",color:NEG,values:tw.neg}],shOpt(tw.weeks,"Twitter"));
+  lines("c-wk-hn",hnW,[{name:"Positive",color:POS,values:hnPos},{name:"Negative",color:NEG,values:hnNeg}],shOpt(hnW,"Hacker News"));
+  table("t-wk",["Week of","Twitter positive","Twitter negative","HN positive","HN negative"],tw.weeks.map((w,i)=>{const j=hn.weeks.indexOf(w);return [wkLab(w),pct(tw.pos[i]),pct(tw.neg[i]),j>=0?pct(hn.pos[j]):"–",j>=0?pct(hn.neg[j]):"–"];}));
+  // --- RQ3
+  legend("lg-rq3",[{name:"R (tidytext lexicon)",color:R},{name:"Spark MLlib (TF-IDF + LogReg)",color:S}],"line");
+  const sizes=["~10.7K","~106K","~515K"];
+  lines("c-time",sizes,[{name:"Spark",color:S,values:D.b.st},{name:"R",color:R,values:D.b.rt}],{band:true,aria:"Median execution time",max:40,nt:4,tfmt:v=>v+" s",fmt:v=>v.toFixed(2)+" s",dots:true,valueLabels:true,endLabels:true,H:250,tipX:x=>x+" rows"});
+  lines("c-mem",sizes,[{name:"Spark",color:S,values:D.b.sm},{name:"R",color:R,values:D.b.rm}],{band:true,aria:"Median peak memory",max:4000,nt:4,tfmt:v=>fmtInt(v),fmt:v=>fmtInt(v)+" MB",dots:true,valueLabels:true,endLabels:true,H:250,l:52,tipX:x=>x+" rows"});
+  table("t-bench",["Dataset size","Rows (R / Spark)","R time (s)","Spark time (s)","Spark ÷ R","R memory (MB)","Spark memory (MB)"],
+    sizes.map((s,i)=>[s,fmtInt(D.b.rows_r[i])+" / "+fmtInt(D.b.rows_s[i]),D.b.rt[i].toFixed(2),D.b.st[i].toFixed(2),(D.b.st[i]/D.b.rt[i]).toFixed(1)+"×",fmtInt(D.b.rm[i]),fmtInt(D.b.sm[i])]));
+  table("t-bench2",["Laptop","Processor","~10.7K (s)","~106K (s)","~515K (s)","Peak memory at ~515K (MB)"],[["1 (used for RQ3)","AMD Ryzen 3 3250U","10.39","15.26","30.60","3,064"],["2","Intel Core i5-1235U","13.57","12.16","17.74","2,843"]]);
+}
+// ---- tabs ----
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function select(t){tabs.forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).classList.toggle("active",on);});render();}
+tabs.forEach((t,i)=>{t.addEventListener("click",()=>select(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();select(n);}});});
+// ---- theme ----
+document.getElementById("themebtn").addEventListener("click",()=>{const d=document.documentElement;const dark=getComputedStyle(root).colorScheme==="dark";d.setAttribute("data-theme",dark?"light":"dark");render();});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+window.addEventListener("scroll",hideTip,{passive:true});
+window.addEventListener("beforeprint",()=>{document.querySelectorAll('section[role="tabpanel"]').forEach(s=>s.classList.add("active"));render();});
+render();
+})();
+</script>
+</body>
+</html>
