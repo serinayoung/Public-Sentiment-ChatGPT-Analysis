@@ -75,7 +75,7 @@ PART 3: SPARK ANALYSIS
 3) 03_spark_train_eval.py to train and evaluate the model
    
 - spark_common.py is a helper used by the other scripts, so don't run it directly. Results go to output/: the benchmark files, spark_eval.csv (accuracy and macro-F1), machine_info_spark.txt, and pred_spark.csv (gold-set predictions, used in Part 4).
-- The Spark benchmark reported in Table 5.4 of the report is in scripts/BDA_benchmark/ (laptop K6ASIOQ2, the same laptop as the R benchmark). The folder scripts/bda_spark/spark output/ holds an earlier run on a second laptop, which showed the same pattern.
+- The Spark benchmark reported in Table 5.4 of the report is in scripts/BDA_benchmark/ (Laptop 1 (AMD Ryzen 3 3250U), the same laptop as the R benchmark). The folder scripts/bda_spark/spark output/ holds an earlier run on a second laptop, which showed the same pattern.
 
 PART 4: EVALUATION AND FINAL RESULTS
 - Requirements: R 4.6.1, RStudio, and the packages dplyr, readr, tidyr, stringr, lubridate, ggplot2 and scales. For each script, set the working directory to the source file location in RStudio, then click Source.
