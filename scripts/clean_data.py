@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), Semester 1 2026/2027. Drafted with AI; run, tested and edited by Esther Christine Jude Valentine.
 import sqlite3, re, html, pandas as pd
 
 RAW = "bda_group_assignment.db"
