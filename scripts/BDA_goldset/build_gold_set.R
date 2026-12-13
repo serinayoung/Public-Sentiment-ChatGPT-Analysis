@@ -5,7 +5,6 @@
 #   2. Fleiss' Kappa on the shared tweets (G0001-G0200)
 #   3. Final label for shared tweets by majority vote
 #   4. Combine shared + own labels -> gold_set_final.csv
-# Author: Yusrina binti Mohammad Yuseri (Member 4)
 # AI-assisted (Claude), 2026-12-04
 # =============================================================
 
