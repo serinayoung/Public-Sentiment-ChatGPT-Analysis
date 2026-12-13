@@ -1,3 +1,4 @@
+# AI-assisted (Claude, Anthropic), Semester 1 2026/2027. Drafted with AI; run, tested and edited by Esther Christine Jude Valentine.
 import os, sqlite3, json, pandas as pd
 
 BASE = "BDA ASSIGNMENT DATASET/dataset/"
