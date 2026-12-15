@@ -43,7 +43,8 @@ About bdstar, it has train, validation and test splits. We used the ChatGPT-rela
 
 ```
 README.md
-Group_13_Dashboard.html           visualisation dashboard (open in a browser)
+dashboard/
+    Group_13_Dashboard.html       visualisation dashboard (open in a browser)
 scripts/
     loader.py, clean_data.py      Part 1: ingestion and cleaning (Python)
     BDA_R_analysis/               Part 2: R analysis, EDA and lexicon sentiment
