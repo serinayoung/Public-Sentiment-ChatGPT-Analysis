@@ -39,7 +39,7 @@ About bdstar, it has train, validation and test splits. We used the ChatGPT-rela
 
 - loader.py copies the raw sources and the gold set into a SQLite database. clean_data.py turns that into a second, cleaned database, which is frozen once shared. R and Spark both read from the cleaned database. Their predictions are scored against the gold set and the final step compares Twitter with Hacker News.
 - Stack: Python 3.13 (pandas, sqlite3), SQLite, R 4.6.1 with RStudio, Apache Spark (PySpark 4.3.0) on Java 17, and Google Sheets for labelling.
-- Repository layout: all code is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts in bda_spark/. The visualisation dashboard (Group_13_Dashboard.html) is in the main folder, next to README.md. The databases and raw data are not in the repo.
+- Repository layout: all code is in scripts/. The two Python scripts sit at the top, with the R scripts in BDA_R_analysis/ and the Spark scripts in bda_spark/. The visualisation dashboard (Group_13_Dashboard.html) is in the dashboard/ folder. The databases and raw data are not in the repo.
 
 ```
 README.md
@@ -104,7 +104,7 @@ Label your own file in Google Sheets, then save it as CSV in BDA_goldset/labelle
 
 [VISUALISATION DASHBOARD]
 
-The dashboard is Group_13_Dashboard.html in the main folder. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
+The dashboard is Group_13_Dashboard.html in the dashboard/ folder. It is a single, self-contained HTML file, so it needs no internet connection and no installation.
 
 - To open it: download the file (click it on GitHub, then the Download raw file button) and double-click it to open in Chrome, Edge or Firefox. GitHub shows HTML files as code, so it must be opened from your computer.
 - To save it as PDF: open it in Chrome, press Ctrl+P and choose Save as PDF.
